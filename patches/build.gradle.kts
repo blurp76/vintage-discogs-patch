@@ -10,15 +10,14 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template"
+group = "app.blurp76"
 
 patches {
-    // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
+        name = "Blurp76 Patches"
+        description = "Source-only compatibility patches for Discogs 2.39.8"
+        source = "local"
+        author = "blurp76"
         contact = "na"
         website = "na"
         license = "GPLv3"
