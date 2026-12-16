@@ -4,12 +4,14 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.opcode
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.string
+import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.writeRegister
 import com.android.tools.smali.dexlib2.Opcode
 
@@ -57,6 +59,17 @@ private object AuthenticationFragmentCallbackFingerprint : Fingerprint(
     ),
 )
 
+private object NetworkAuthFingerprint : Fingerprint(
+    definingClass = "Lcom/discogs/app/misc/network/OkHttpInterceptor;",
+    name = "intercept",
+    filters = listOf(
+        fieldAccess(smali = "Lcom/discogs/app/misc/StaticValues;->enable_auth0_flag_key:Ljava/lang/String;"),
+        methodCall(smali = "Lcom/launchdarkly/sdk/android/v0;->a(Ljava/lang/String;Z)Z"),
+        opcode(Opcode.MOVE_RESULT, MatchAfterImmediately()),
+        fieldAccess(smali = "Lcom/discogs/app/misc/network/OkHttpInterceptor;->state:Lnet/openid/appauth/c;"),
+    ),
+)
+
 private val auth0ResourcesPatch = patch {
     execute {
         resourceXml("AndroidManifest.xml").use { manifest ->
@@ -81,6 +94,14 @@ val auth0CompatibilityPatch = patch(
     dependsOn(auth0ResourcesPatch)
 
     execute {
+        val networkMatches = NetworkAuthFingerprint.instructionMatchesOrNull
+            ?: throw PatchException("Could not find the network Auth0 flag")
+        val flagRegister = networkMatches[2].instruction.writeRegister
+        NetworkAuthFingerprint.method.addInstructionsAtControlFlowLabel(
+            networkMatches[3].index,
+            "const/4 v$flagRegister, 0x1",
+        )
+
         listOf(
             MainActivityLogoutFingerprint,
             AuthenticationFragmentLaunchFingerprint,

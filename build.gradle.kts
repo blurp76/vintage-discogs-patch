@@ -1,1 +1,1 @@
-// Root build configuration for Blurp76 Morphe patches.
+// Root build configuration for blurp76 Morphe patches.

@@ -14,7 +14,7 @@ group = "app.blurp76"
 
 patches {
     about {
-        name = "Blurp76 Patches"
+        name = "blurp76 Patches"
         description = "Source-only compatibility patches for Discogs 2.39.8"
         source = "local"
         author = "blurp76"

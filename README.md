@@ -1,8 +1,8 @@
-# Blurp76 Morphe Patches
+# blurp76 Morphe Patches
 
 Source-only compatibility patches for the original Discogs Android application.
 
-## Copyright-safe repository boundary
+## Repository boundary
 
 This repository intentionally does **not** contain:
 
@@ -14,13 +14,29 @@ This repository intentionally does **not** contain:
 Users must supply an original APK they are legally allowed to use. The patch
 targets Discogs `2.39.8`; it is not a redistribution of that application.
 
-## Current patch
+## Current patches
 
 `Auth0 compatibility` updates the Auth0 client, callback URI, manifest scheme,
-and both runtime feature-flag decisions to match the validated behavior of
-Discogs 2.39.8.
+and authentication and network feature-flag decisions for Discogs 2.39.8.
+
+`Skip legacy update screen` bypasses the app's local update-required screen.
+It does not change the app's reported version elsewhere or bypass server-side
+checks. Both patches are experimental; successful login is not guaranteed.
+The network change has not yet been verified on a phone; login and wantlist
+synchronization should be tested again after patching.
+
+`64-bit collection instance IDs` widens collection instance IDs in the models,
+Realm storage, and collection actions. It is experimental and requires phone
+testing with large IDs. Back up unsynced data before testing synchronization.
+
+`Install alongside Discogs` uses package `com.discogs_mod.app` and updates its
+provider authorities and receiver permission. It can be disabled when patching.
+The cloned app has separate local data. Login callback routing with both apps
+installed has not been verified and may require selecting the patched app.
 
 ## Build
+
+Increment the patch version in `gradle.properties` for each new test build.
 
 ```powershell
 .\gradlew.bat buildAndroid
@@ -28,6 +44,15 @@ Discogs 2.39.8.
 
 The generated bundle is written to `patches\build\libs`. The exact verified
 source APK identity is recorded in [TARGET.md](TARGET.md).
+
+## Releases
+
+The included GitHub Actions workflow uses semantic-release to build and publish
+bundles and update Morphe source metadata. Conventional `fix:` and `feat:`
+commits trigger releases: `dev` produces pre-releases and `main` produces stable
+releases. The release version is determined from Git tags and commit history,
+not the manually chosen local build version. Repository Actions permissions must
+allow the workflow to write contents and create pull requests.
 
 ## Legal note
 
